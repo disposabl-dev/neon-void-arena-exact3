@@ -1,0 +1,56 @@
+routes nav:
+  arena "/" render=build
+  loadout "/loadout" render=build
+  notfound render=build
+
+component NeonArenaHud:
+  state wave = 1
+  state score = 0
+  state drones = 4
+  state highScore = 0 persist
+  state weapon = "Plasma Pulse" persist
+  derive routeName = top(nav).name
+
+  action goArena:
+    nav = go(nav, path("arena"))
+
+  action goLoadout:
+    nav = push(nav, path("loadout"))
+
+  action firePulse:
+    let nextScore = score + 250 * wave
+    score = nextScore
+    if nextScore > highScore:
+      highScore = nextScore
+    if drones <= 2:
+      let nextWave = wave + 1
+      wave = nextWave
+      drones = 2 + nextWave * 2
+    else:
+      drones = drones - 2
+
+  action selectWeapon(next: string):
+    weapon = next
+
+  view:
+    main testId="root":
+      column max-width="54rem" margin-left="auto" margin-right="auto" padding=20 gap=14:
+        row justify-content="space-between" align-items="center":
+          button "NEON VOID ARENA" press=goArena padding-top=8 padding-bottom=8 padding-left=14 padding-right=14 border-radius=10 font-weight=800 testId="nav-arena"
+          button "Loadout" press=goLoadout padding-top=7 padding-bottom=7 padding-left=12 padding-right=12 border-radius=8 testId="nav-loadout"
+        if routeName == "loadout":
+          column gap=10 testId="screen-loadout":
+            h1 "Ship Loadout" font-size=22 font-weight=700
+            text `Weapon: ${weapon} · High Score: ${highScore}` font-size=14 testId="loadout-summary"
+            row gap=8:
+              button "Plasma Pulse" press=selectWeapon("Plasma Pulse") padding-top=8 padding-bottom=8 padding-left=12 padding-right=12 border-radius=8 testId="wpn-plasma"
+              button "Arc Nova" press=selectWeapon("Arc Nova") padding-top=8 padding-bottom=8 padding-left=12 padding-right=12 border-radius=8 testId="wpn-nova"
+        elif routeName == "notfound":
+          column gap=8:
+            h1 "Sector Lost" font-size=20 font-weight=700
+            button "Return" press=goArena padding-top=8 padding-bottom=8 padding-left=12 padding-right=12 border-radius=8 testId="btn-back"
+        else:
+          column background-color="-exact-secondary-grouped-background" border="1px solid -exact-separator" border-radius=16 padding=20 gap=10 testId="screen-arena":
+            text `WAVE ${wave} · DRONES ${drones}` font-size=12 font-weight=700 color="-exact-system-indigo" testId="wave-line"
+            h1 `Score ${score}` font-size=28 font-weight=800 testId="score-line"
+            button "FIRE PULSE" press=firePulse padding-top=10 padding-bottom=10 padding-left=16 padding-right=16 border-radius=10 font-weight=700 testId="btn-pulse"

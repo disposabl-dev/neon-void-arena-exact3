@@ -1,0 +1,7 @@
+{
+  "neon-void-arena-exact3-stable": {
+    "total": 184157,
+    "grow": [],
+    "tierAllowance": {"bytes": 65536, "for": "stable rustc without -Zbuild-std"}
+  }
+}

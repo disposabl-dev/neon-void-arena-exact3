@@ -1,0 +1,9 @@
+test "Two plasma pulses clear Wave 1 and persist high score":
+  expect text "wave-line" == "WAVE 1 · DRONES 4"
+  tap "btn-pulse"
+  tap "btn-pulse"
+  expect text "wave-line" == "WAVE 2 · DRONES 6"
+  expect text "score-line" == "Score 500"
+  reload
+  tap "nav-loadout"
+  expect text "loadout-summary" == "Weapon: Plasma Pulse · High Score: 500"
